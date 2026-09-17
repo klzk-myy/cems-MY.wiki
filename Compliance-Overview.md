@@ -191,22 +191,6 @@ Flags are raised on transactions that require compliance review.
 
 ---
 
-## Permission Matrix
-
-| Operation | Compliance Officer | Admin |
-|-----------|:-----------------:|:-----:|
-| View compliance dashboard | ✅ | ✅ |
-| View alerts | ✅ | ✅ |
-| Assign alerts | ✅ | ✅ |
-| Resolve alerts | ✅ | ✅ |
-| View flagged transactions | ✅ | ✅ |
-| Clear transaction holds | ✅ | ✅ |
-| Approve PEP | ✅ | ✅ |
-| Create cases | ✅ | ✅ |
-| File STRs | ✅ | ✅ |
-| Manage sanctions lists | ❌ | ✅ |
-
----
 
 ## Related Pages
 

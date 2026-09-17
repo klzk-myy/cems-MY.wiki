@@ -108,3 +108,61 @@ Users must navigate directly via URL to access these features. To fix, add to `$
 'branch-pools' => ['route' => 'branch-pools.index', 'label' => 'Branch Pools', 'icon' => '...'],
 'eod' => ['route' => 'eod.dashboard', 'label' => 'End of Day', 'icon' => '...'],
 ```
+## Updated Navigation Links (Fixed)
+
+The following routes were missing from the sidebar navigation and have been added:
+
+| Route | Permission | Status |
+|-------|------------|--------|
+| **Branch Pools** | `branch-pools.index` | ✅ Now in nav |
+| **End of Day** | `eod.dashboard` | ✅ Now in nav |
+| **Branch Closing** | `closing.show` | ✅ Now in nav |
+
+## Updated Role Permissions
+
+The following permissions have been added to the **Compliance Officer** role:
+
+| Permission | Description |
+|------------|-------------|
+| `view_risk_dashboard` | View the customer risk dashboard and trends |
+| `manage_risk_screening` | Trigger portfolio-wide customer risk rescreening |
+| `manage_sanctions` | Import and maintain sanctions list entries |
+| `manage_customers` | Close customer accounts and perform customer maintenance |
+
+## Complete Compliance Routes
+
+| Route | Method | Permission | Description |
+|-------|--------|------------|-------------|
+| `/compliance` | GET | access_compliance | Compliance dashboard |
+| `/compliance/alerts` | GET | access_compliance | Alert list |
+| `/compliance/alerts` | POST | access_compliance | Bulk alert operations |
+| `/compliance/alerts/{id}` | GET | access_compliance | Alert detail |
+| `/compliance/alerts/{id}/assign` | POST | access_compliance | Assign alert |
+| `/compliance/alerts/{id}/resolve` | POST | access_compliance | Resolve alert |
+| `/compliance/flags/{id}/assign` | PATCH | access_compliance | Assign flag |
+| `/compliance/flags/{id}/resolve` | PATCH | access_compliance | Resolve flag |
+| `/compliance/pep-approvals` | GET | access_compliance | PEP approval list |
+| `/compliance/pep-approvals/{id}/approve` | POST | access_compliance | Approve PEP |
+| `/compliance/pep-approvals/{id}/reject` | POST | access_compliance | Reject PEP |
+| `/compliance/cases` | GET | access_compliance | Case list |
+| `/compliance/cases` | POST | access_compliance | Create case |
+| `/compliance/cases/{id}` | GET | access_compliance | Case detail |
+| `/compliance/cases/{id}/notes` | POST | access_compliance | Add case note |
+| `/compliance/cases/{id}/documents` | POST | access_compliance | Upload case document |
+| `/compliance/cases/{id}/escalate` | POST | access_compliance | Escalate case |
+| `/compliance/str` | GET | access_compliance | STR list |
+| `/compliance/str` | POST | access_compliance | Create STR |
+| `/compliance/str/{id}` | GET | access_compliance | STR detail |
+| `/compliance/str/{id}/submit` | POST | access_compliance | Submit STR to BNM |
+| `/compliance/edd` | GET | access_compliance | EDD list |
+| `/compliance/edd/{id}` | GET | access_compliance | EDD detail |
+| `/compliance/edd/{id}/approve` | POST | access_compliance | Approve EDD |
+| `/compliance/edd/{id}/reject` | POST | access_compliance | Reject EDD |
+| `/compliance/sanctions` | GET | manage_sanctions | Sanctions list management |
+| `/compliance/sanctions/import` | POST | manage_sanctions | Import sanctions list |
+| `/compliance/sanctions/{id}` | DELETE | manage_sanctions | Delete sanctions entry |
+| `/compliance/screening` | GET | access_compliance | Screening results |
+| `/compliance/screening/{customer}` | GET | access_compliance | Customer screening |
+| `/compliance/risk-dashboard` | GET | view_risk_dashboard | Risk dashboard |
+| `/compliance/risk-dashboard/customer/{id}` | GET | view_risk_dashboard | Customer risk profile |
+| `/compliance/risk-dashboard/trends` | GET | view_risk_dashboard | Risk trends |
