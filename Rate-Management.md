@@ -34,7 +34,45 @@ Each branch has its own **rate card**, set by its manager daily before counters 
 | `precision` | `4` | `RATE_PRECISION` | Decimal places |
 | `cache_duration` | `60` | `RATE_CACHE_DURATION` | Cache TTL (s) |
 
-## Automation & Audit
+## Rate Resolution Hierarchy
 
-- `rates-auto-fetch` runs every 2 h when `RATE_AUTO_FETCH_ENABLED`; `rates:staleness-check` runs hourly
-- All rate changes are written to the audit trail (see [[Security]] — hash-chained audit log)
+When pricing a transaction, the system resolves rates in this order:
+
+```
+1. Branch-specific rate card (exchange_rates.branch_id = branch.id)
+2. Company-wide rate card (exchange_rates.branch_id = NULL, "HQ")
+3. Live rate API (external provider)
+```
+
+The first available rate wins. This means:
+- Each branch can have its own rates.
+- If a branch has no rate, it falls back to the company-wide rate.
+- If no rate card exists, the system attempts to fetch from a live API.
+
+## How Rates Apply to Transactions
+
+### Buy Transaction (Customer sells FX)
+
+Uses the **buy rate**:
+```
+MYR paid = foreign_amount × buy_rate
+```
+
+Example: Customer sells USD 1,000 at buy rate 4.1900 → Branch pays MYR 4,190.00
+
+### Sell Transaction (Customer buys FX)
+
+Uses the **sell rate**:
+```
+MYR received = foreign_amount × sell_rate
+```
+
+Example: Customer buys USD 500 at sell rate 4.2100 → Branch receives MYR 2,105.00
+
+## Tips for Rate Setting
+
+- Monitor interbank rates and competitor rates daily.
+- Wider spreads = more profit per transaction but less competitive pricing.
+- Narrow spreads attract customers but reduce margin.
+- Consider your branch's stock levels — if you're overstocked, widen the buy rate to encourage more purchases.
+- If you're understocked, narrow the buy rate or widen the sell rate to discourage sales.
