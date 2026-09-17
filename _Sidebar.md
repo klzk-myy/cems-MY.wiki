@@ -26,6 +26,14 @@
 - [[Rate Management]]
 - [[Troubleshooting]]
 
+**Workflows**
+- [[Workflow Transactions]]
+- [[Workflow Counters]]
+- [[Workflow Allocations]]
+- [[Workflow Customer Compliance]]
+- [[Workflow Branch Operations]]
+- [[Workflow Accounting]]
+
 **Operations**
 - [[Transaction Lifecycle]]
 - [[Counter and Till Management]]
