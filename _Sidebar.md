@@ -16,6 +16,7 @@
 - [[Transaction Lifecycle]]
 - [[Counter and Till Management]]
 - [[Stock and Positions]]
+- [[Currency Positions]]
 - [[Rate Management]]
 
 **Compliance & Finance**
@@ -27,3 +28,4 @@
 - [[API Reference]]
 - [[Artisan Commands]]
 - [[Development]]
+- [[Web Routes Reference]]

@@ -1,0 +1,110 @@
+# Web Routes Reference
+
+Complete reference for all web UI routes related to counters, allocations, stock, and branch operations.
+
+## Counter Operations
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/counters` | GET | CounterController@index | manage_counters | List all counters |
+| `/counters/create` | GET | CounterController@create | manage_counters | Show create counter form |
+| `/counters` | POST | CounterController@store | manage_counters | Create new counter |
+| `/counters/{counter}` | GET | CounterController@show | manage_counters | Show counter details |
+| `/counters/{counter}/edit` | GET | CounterController@edit | manage_counters | Show edit counter form |
+| `/counters/{counter}` | PUT | CounterController@update | manage_counters | Update counter |
+| `/counters/{counter}` | DELETE | CounterController@destroy | manage_counters | Delete counter |
+| `/counters/{counter}/open` | GET | CounterController@showOpen | manage_counters | Show open counter form |
+| `/counters/{counter}/open` | POST | CounterController@open | manage_counters | Open counter session |
+| `/counters/{counter}/close` | GET | CounterController@showClose | manage_counters | Show close counter form |
+| `/counters/{counter}/close` | POST | CounterController@close | manage_counters | Close counter session |
+| `/counters/{counter}/handover` | GET | CounterController@showHandover | manage_counters | Show handover form |
+| `/counters/{counter}/handover` | POST | CounterController@handover | manage_counters | Execute handover |
+| `/counters/{counter}/status` | GET | CounterController@status | manage_counters | JSON status |
+| `/counters/{counter}/history` | GET | CounterController@history | manage_counters | Session history |
+| `/counters/{counter}/emergency` | GET | CounterController@showEmergency | manage_counters | Show emergency form |
+| `/counters/{counter}/emergency` | POST | CounterController@emergency | manage_counters | Emergency close |
+
+## Allocation Operations (Manager/Admin)
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/allocations` | GET | AllocationController@index | manage_allocations | List all allocations |
+| `/allocations/{allocation}` | GET | AllocationController@show | manage_allocations | Show allocation details |
+| `/allocations/{allocation}/approve` | POST | AllocationController@approve | manage_allocations | Approve allocation |
+| `/allocations/{allocation}/reject` | POST | AllocationController@reject | manage_allocations | Reject allocation |
+| `/allocations/{allocation}/return-to-pool` | POST | AllocationController@returnToPool | manage_allocations | Return to pool |
+
+## My Allocations (Teller Self-Service)
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/my-allocations` | GET | AllocationController@myIndex | request_stock | List my allocations |
+| `/my-allocations/request` | GET | AllocationController@requestForm | request_stock | Show request form |
+| `/my-allocations/request` | POST | AllocationController@submitRequest | request_stock | Submit request |
+| `/my-allocations/{allocation}/accept` | POST | AllocationController@accept | request_stock | Accept allocation |
+| `/my-allocations/{allocation}/return` | POST | AllocationController@requestReturn | request_stock | Request return |
+
+## Branch Pools (Manager/Admin)
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/branch-pools` | GET | BranchPoolController@index | manage_stock | List branch pools |
+| `/branch-pools/{branchPool}` | GET | BranchPoolController@show | manage_stock | Show pool details |
+| `/branch-pools/{branchPool}/fund` | POST | BranchPoolController@fund | manage_stock | Fund pool |
+| `/branch-pools/{branchPool}/debit` | POST | BranchPoolController@debit | manage_stock | Debit pool |
+
+## Stock Cash (Manager/Admin)
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/stock-cash` | GET | StockCashController@index | manage_stock | List positions |
+| `/stock-cash/position/{position}` | GET | StockCashController@showPosition | manage_stock | Show position |
+| `/stock-cash/till-report` | GET | StockCashController@tillReport | manage_stock | Till report |
+| `/stock-cash/reconciliation` | GET | StockCashController@reconciliationReport | manage_stock | Reconciliation |
+| `/stock-cash/open` | POST | StockCashController@openTill | manage_stock | Open till |
+| `/stock-cash/close` | POST | StockCashController@closeTill | manage_stock | Close till |
+
+## Stock Transfers (Manager/Admin)
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/stock-transfers` | GET | StockTransferController@index | manage_stock_transfers | List transfers |
+| `/stock-transfers/create` | GET | StockTransferController@create | manage_stock_transfers | Create transfer form |
+| `/stock-transfers` | POST | StockTransferController@store | manage_stock_transfers | Store transfer |
+| `/stock-transfers/{id}` | GET | StockTransferController@show | manage_stock_transfers | Show transfer |
+| `/stock-transfers/{id}/approve-bm` | POST | StockTransferController@approveBm | manage_stock_transfers | Branch manager approve |
+| `/stock-transfers/{id}/dispatch` | POST | StockTransferController@dispatch | manage_stock_transfers | Dispatch |
+| `/stock-transfers/{id}/receive` | POST | StockTransferController@receive | manage_stock_transfers | Receive |
+| `/stock-transfers/{id}/complete` | POST | StockTransferController@complete | manage_stock_transfers | Complete |
+
+## EOD Dashboard (Manager/Admin)
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/eod` | GET | DashboardController@eod | manage_eod | EOD dashboard |
+
+## Branch Closing (Manager/Admin)
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/closing/{branch}` | GET | BranchClosingController@show | manage_branch_closing | Show closing workflow |
+| `/closing/{branch}/initiate` | POST | BranchClosingController@initiate | manage_branch_closing | Initiate closing |
+| `/closing/{branch}/settle` | POST | BranchClosingController@settle | manage_branch_closing | Settle closing |
+| `/closing/{branch}/finalize` | POST | BranchClosingController@finalize | manage_branch_closing | Finalize closing |
+
+## Missing Sidebar Navigation Links
+
+The following routes have working controllers and views but are **missing from the sidebar navigation** (`resources/views/components/navigation.blade.php`):
+
+| Feature | Route | Status |
+|---------|-------|--------|
+| **Branch Pools** | `branch-pools.index` | ❌ No nav link |
+| **EOD Dashboard** | `eod.dashboard` | ❌ No nav link |
+| **Branch Closing** | `closing.show` | ❌ No nav link |
+
+Users must navigate directly via URL to access these features. To fix, add to `$navItems` array:
+
+```php
+'branch-pools' => ['route' => 'branch-pools.index', 'label' => 'Branch Pools', 'icon' => '...'],
+'eod' => ['route' => 'eod.dashboard', 'label' => 'End of Day', 'icon' => '...'],
+```
