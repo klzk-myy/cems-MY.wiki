@@ -62,10 +62,7 @@ Submit to BNM
 4. Status changes to **Submitted**.
 5. Audit trail records the submission.
 
-### 3. BNM Response
 
-- **Acknowledged** — BNM accepted the report.
-- **Rejected** — BNM rejected. Amend and resubmit.
 
 ---
 
