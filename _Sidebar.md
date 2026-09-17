@@ -12,6 +12,20 @@
 - [[User Roles and Permissions]]
 - [[Security]]
 
+**User Manual**
+- [[User Manual Overview]]
+- [[Teller Daily Workflow]]
+- [[Manager Daily Workflow]]
+- [[Counter Operations]]
+- [[Allocation Management]]
+- [[Transaction Entry]]
+- [[Branch Pool Management]]
+- [[Stock Transfers]]
+- [[Compliance Operations]]
+- [[Accounting Operations]]
+- [[Rate Management]]
+- [[Troubleshooting]]
+
 **Operations**
 - [[Transaction Lifecycle]]
 - [[Counter and Till Management]]
