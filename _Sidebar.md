@@ -34,6 +34,18 @@
 - [[Workflow Branch Operations]]
 - [[Workflow Accounting]]
 
+**Compliance**
+- [[Compliance Overview]]
+- [[Customer Screening Risk]]
+- [[Transaction Monitoring]]
+- [[Alert Management]]
+- [[Case Management]]
+- [[Enhanced Due Diligence]]
+- [[PEP Management]]
+- [[Sanctions Management]]
+- [[STR Filing]]
+- [[Compliance Reports]]
+
 **Operations**
 - [[Transaction Lifecycle]]
 - [[Counter and Till Management]]
