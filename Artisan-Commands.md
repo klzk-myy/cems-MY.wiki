@@ -49,6 +49,22 @@ php artisan allocations:install-loaded-balance # add loaded_balance to allocatio
 php artisan accounting:install-mappings        # seed account mappings if missing
 ```
 
+DB-audit hardening installers (all idempotent, all in the deploy workflow; pass `--force` non-interactively):
+
+```bash
+php artisan db:install-audit-type-fixes       # int -> bigint column normalization;
+                                              # currency_positions.branch_id -> nullable bigint
+                                              # (NULL = company-wide position, generated branch_key
+                                              #  backs the unique constraint)
+php artisan db:install-audit-fks              # add 24 missing FKs + supporting indexes,
+                                              # with orphan pre-scan (SET NULL / abort on violations)
+php artisan db:install-audit-index-cleanup    # drop 33 redundant indexes; each drop is guarded
+                                              # by a covering-index + column-list check
+php artisan db:install-audit-varchar-sizing   # right-size 63 semantic varchar(255) columns;
+                                              # drops/re-adds the 11 currency_code FKs around the
+                                              # currencies.code resize (MariaDB error 1833 workaround)
+```
+
 ## Queues & Ops
 
 ```bash

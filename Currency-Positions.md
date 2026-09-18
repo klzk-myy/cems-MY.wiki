@@ -46,19 +46,23 @@ WHERE account_code = '1001' AND branch_id = 1;  -- KL02's USD balance
 ### 2. Currency Stock: `currency_positions` (unique per branch+currency)
 
 ```sql
-Unique constraint: (currency_code, branch_id)
+Unique constraint: (currency_code, branch_key)
+-- branch_id is a nullable unsigned bigint FK to branches.id:
+--   numeric value = branch-owned position
+--   NULL          = company-wide position (replaces the legacy 'HQ' sentinel)
+-- branch_key is a generated column IFNULL(branch_id, 0) so NULL rows stay unique.
 
 currency_positions:
 ┌───────────────┬──────────┬──────────┬───────────────┐
 │ currency_code │ branch_id│ quantity │ average_cost  │
 ├───────────────┼──────────┼──────────┼───────────────┤
-│ USD           │ KL02     │ 5000.00  │ 4.20000000    │
-│ USD           │ PNG01    │ 3000.00  │ 4.18000000    │
-│ USD           │ HQ       │ 0.00     │ 0.00000000    │
+│ USD           │ 8        │ 5000.00  │ 4.20000000    │
+│ USD           │ 12       │ 3000.00  │ 4.18000000    │
+│ USD           │ NULL     │ 0.00     │ 0.00000000    │
 └───────────────┴──────────┴──────────┴───────────────┘
 ```
 
-Each branch holds its own row for USD with independent `quantity`, `average_cost`, `current_rate`, `unrealized_gain_loss`.
+Each branch holds its own row for USD with independent `quantity`, `average_cost`, `current_rate`, `unrealized_gain_loss`. Company-wide reads (`getTotalPnl()`, `getAllPositions(null)`) match `branch_id IS NULL`.
 
 ### 3. Exchange Rates: `exchange_rates` (unique per branch+currency)
 
