@@ -41,6 +41,16 @@ The `is*()` helpers on `UserRole` define inclusion per domain rather than a sing
 - `isManager()`, `isComplianceOfficer()`, `isAccountant()` all **include Admin**
 - `isTeller()` is exact — **admins cannot create transactions** (segregation of duties)
 
+## Branch Scope Enforcement (`branch.scope`)
+
+The `EnsureBranchScope` middleware guards every branch-ops route group (rates, transactions, counters, allocations, stock-cash, stock-transfers, branch-pools, EOD, branch closing):
+
+- **Branch users see only their own branch** — a `branch`/`branch_id` route parameter or bound model pointing at another branch returns **403**.
+- **Branch roles must have a branch** — tellers, managers, and compliance officers with no `branch_id` can log in but get **403** on branch-scoped pages. User creation validates `branch_id` as required for branch-scoped roles.
+- **Cross-branch users bypass** — roles with `canManageAllBranches` (admin, accountant) are unaffected and may view any branch.
+
+Read-only reference: `/admin/branch-scope` renders the full branch/HQ capability matrix (permission `manage_role_permissions`).
+
 ## Enum-Based RBAC + Restrictive Overlay
 
 - All role checks go through `App\Enums\UserRole` and its capability methods (`canApproveTransactions()`, `canViewReports()`, …).

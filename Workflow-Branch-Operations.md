@@ -64,15 +64,21 @@ When a transaction uses a rate:
 
 ## 2. Branch Closing (End-of-Day)
 
+A merged **Day Close**: reconciliation, operational settle, and business-date freeze on one page. Pool balances stay at the branch — no HQ sweep, no settlement journals.
+
 ### Trigger
-Manager initiates end-of-day branch closing.
+Manager initiates end-of-day closing for their branch's business date.
 
 ### Entry Points
-- Web: `/branch-closing/{branch}` (show)
-- Web: `POST /branch-closing/{branch}/initiate`
-- Web: `POST /branch-closing/{branch}/settle`
-- Web: `POST /branch-closing/{branch}/finalize`
+- Web: `/closing` (resolves the user's branch, redirects to the per-branch page)
+- Web: `/branches/{branch}/closing` (show)
+- Web: `POST /branches/{branch}/closing/initiate`
+- Web: `POST /branches/{branch}/closing/settle`
+- Web: `POST /branches/{branch}/closing/finalize`
+- Web: `POST /branches/{branch}/closing/reopen` (privileged, audited)
 - API: `POST /api/v1/branches/{branchId}/closing/initiate`
+
+All web routes are gated by `role:manage_branch_closing` + `branch.scope`.
 
 ### State Flow
 
@@ -93,16 +99,20 @@ System checks checklist:
   └── Checklist passes → Initiated
         │
         ▼
-Manager reviews settlement
-  │
-        ▼
-Manager settles → Revenue/expense journals posted
+Manager reviews Day Reconciliation (inline on the page):
+  sessions, expected-vs-counted, variances per currency
         │
         ▼
-Manager finalizes → Period close entries created
+Manager settles → custody returned, stale requests cancelled
+        │          (NO journals, NO pool movement)
+        ▼
+Manager finalizes → business date FROZEN + recon snapshot archived
         │
         ▼
-[Branch Closed]
+[Business Date Closed]  (branch-local; other branches keep trading)
+        │
+        ▼
+Privileged user may Reopen → audited (branch_closure_reopened)
 ```
 
 ### Step-by-Step
@@ -117,21 +127,29 @@ Manager finalizes → Period close entries created
 4. If checklist fails, fix the issues and retry.
 5. On success, closure is `Initiated`.
 
-#### Phase 2: Settle
-1. Review the settlement summary:
-   - Total buys and sells per currency.
-   - Revenue and expense totals.
-   - Net position change.
-2. Click Settle.
-3. System posts settlement journals to the general ledger.
+Initiation is rejected if the business date is already frozen.
 
-#### Phase 3: Finalize
-1. Review the finalized state.
-2. Click Finalize.
-3. System:
-   - Creates period close entries.
-   - Transfers net income to Retained Earnings (year-end only).
-   - Marks the day as officially closed.
+#### Phase 2: Reconcile + Settle
+1. Review the **Day Reconciliation** card (rendered inline via `EodReconciliationService`):
+   - Sessions opened/closed.
+   - Expected vs counted balances per currency.
+   - Variances — variances do **not** block finalization.
+2. Click Settle.
+3. System returns teller custody and cancels stale allocation requests.
+4. **No journals are posted and no pool balances move** — the pool stays at the branch overnight. Cash movement to HQ is a separate explicit action (pool remittance — see [[Branch Pool Management]]).
+
+#### Phase 3: Finalize (Freeze)
+1. Click Finalize.
+2. System:
+   - **Freezes the branch's business date** — new counter sessions, transactions, journal entries, and expenses dated on or before that date are rejected with `BusinessDateFrozenException` (HTTP 422).
+   - **Archives a recon snapshot** into the workflow's `checklist` column (checklist state + reconciliation summary).
+3. The freeze is **branch-local** — other branches continue trading normally.
+4. Month-end/year-end accounting (period close, retained earnings) remains a separate accountant workflow; day close does not post period entries.
+
+#### Reopen (Privileged)
+- `POST /branches/{branch}/closing/reopen` — visible only to users with `canManageAllBranches` (admin/HQ-level).
+- Unfreezes the business date and logs the audit event `branch_closure_reopened`.
+- Use for corrections only; reopening is fully audited.
 
 ### Closing Checklist Details
 
@@ -143,6 +161,7 @@ Manager finalizes → Period close entries created
 | All till balances closed | No open `TillBalance` rows |
 
 ### After Closing
-- No further transactions can be created for that date.
-- Tellers cannot open counters for that date.
-- Run EOD reconciliation reports.
+- The finalized business date is frozen: no sessions, transactions, journals, or expenses ≤ that date for that branch.
+- Pool balances remain at the branch; foreign stock is unaffected.
+- The recon snapshot is attached to the workflow record; the `/eod` dashboard serves as the read-only archive of generated records.
+- Scheduled `report:eod` (20:00) remains as a fallback for branches that never manually close.

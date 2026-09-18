@@ -95,6 +95,56 @@ This is by design: `branch_pool` predates transfer-driven tracking and may not r
 
 ---
 
+## Pool Remittance (Branch ↔ HQ)
+
+Remittance moves **MYR capital** between a branch pool and head office — surplus to HQ, or capital out to a branch. It is a deliberate two-step transfer, not part of day close.
+
+### Rules
+
+- **MYR only** — HQ is non-trading and holds no foreign stock. Foreign currency moves between branches via [[Stock Transfers]].
+- **Branch ↔ HQ only** — exactly one side must be head office; branch-to-branch cash is not supported (use stock transfers for inventory).
+- **Two-step** — the sender initiates, the receiver acknowledges. Value sits in the inter-branch clearing account `2300` while in transit.
+
+### Step-by-Step
+
+#### 1. Initiate (Sender)
+1. Navigate to **Branch Pools** → open the branch's **MYR** pool.
+2. In the **Remit Funds** card, enter the amount and an optional note.
+3. Submit. The system:
+   - Debits the sender pool's `available_balance`.
+   - Creates a `Pending` remittance (`REM-YYYYMMDD-NNNN`).
+   - Posts the outbound journal on the **sender's** chain: `Dr 2300` (inter-branch clearing) / `Cr 1000` (cash).
+
+#### 2. Acknowledge (Receiver)
+1. Open the receiving branch's MYR pool — the in-transit remittance appears under **In-Transit Remittances**.
+2. Click **Acknowledge Receipt**. The system:
+   - Credits the receiver pool's `available_balance`.
+   - Posts the receipt journal on the **receiver's** chain: `Dr 1000` / `Cr 2300`.
+3. `2300` nets to zero — the clearing account only ever holds in-flight value.
+
+#### Cancel (Sender, Optional)
+- While `Pending`, the sender can cancel: the sender pool is restored and a reversing leg clears `2300`.
+
+### GL Legs
+
+| Step | Branch | Journal |
+|------|--------|---------|
+| Initiate | Sender | `Dr 2300` / `Cr 1000` |
+| Acknowledge | Receiver | `Dr 1000` / `Cr 2300` |
+| Cancel | Sender | reversing leg clearing `2300` |
+
+### Routes
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/branch-pools/{branchPool}/remit` | POST | Initiate a remittance |
+| `/branch-pools/remittances/{poolRemittance}/acknowledge` | POST | Receiver acknowledges |
+| `/branch-pools/remittances/{poolRemittance}/cancel` | POST | Sender cancels a pending remittance |
+
+All remittance actions require `manage_stock` + `branch.scope`. Every step writes an audit event.
+
+---
+
 ## Pool Position vs Currency Position
 
 | Table | What It Tracks | Authoritative? |
@@ -118,6 +168,9 @@ The pool is a bookkeeping convenience for managing teller allocations. The curre
 | Teller returns allocation (close) | ↑ | ↓ |
 | Teller handover | — | — |
 | Debit pool | ↓ | — |
+| Remit initiated (sender) | ↓ | — |
+| Remit acknowledged (receiver) | ↑ | — |
+| Remit cancelled (sender) | ↑ | — |
 
 Note: Buying and selling FX does **not** change the pool directly. The pool only changes when allocations are approved or returned. The `currency_positions` table is updated on every buy/sell.
 

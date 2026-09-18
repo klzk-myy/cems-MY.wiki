@@ -52,6 +52,9 @@ Complete reference for all web UI routes related to counters, allocations, stock
 | `/branch-pools/{branchPool}` | GET | BranchPoolController@show | manage_stock | Show pool details |
 | `/branch-pools/{branchPool}/fund` | POST | BranchPoolController@fund | manage_stock | Fund pool |
 | `/branch-pools/{branchPool}/debit` | POST | BranchPoolController@debit | manage_stock | Debit pool |
+| `/branch-pools/{branchPool}/remit` | POST | BranchPoolController@remit | manage_stock | Initiate MYR remittance (branch↔HQ) |
+| `/branch-pools/remittances/{poolRemittance}/acknowledge` | POST | BranchPoolController@acknowledgeRemittance | manage_stock | Acknowledge remittance receipt |
+| `/branch-pools/remittances/{poolRemittance}/cancel` | POST | BranchPoolController@cancelRemittance | manage_stock | Cancel pending remittance |
 
 ## Stock Cash (Manager/Admin)
 
@@ -87,10 +90,20 @@ Complete reference for all web UI routes related to counters, allocations, stock
 
 | Route | Method | Controller | Permission | Description |
 |-------|--------|------------|------------|-------------|
-| `/closing/{branch}` | GET | BranchClosingController@show | manage_branch_closing | Show closing workflow |
-| `/closing/{branch}/initiate` | POST | BranchClosingController@initiate | manage_branch_closing | Initiate closing |
-| `/closing/{branch}/settle` | POST | BranchClosingController@settle | manage_branch_closing | Settle closing |
-| `/closing/{branch}/finalize` | POST | BranchClosingController@finalize | manage_branch_closing | Finalize closing |
+| `/closing` | GET | BranchClosingController@index | manage_branch_closing | Resolve user's branch → per-branch page |
+| `/branches/{branch}/closing` | GET | BranchClosingController@show | manage_branch_closing | Show Day Close (recon + workflow) |
+| `/branches/{branch}/closing/initiate` | POST | BranchClosingController@initiate | manage_branch_closing | Initiate closing |
+| `/branches/{branch}/closing/settle` | POST | BranchClosingController@settle | manage_branch_closing | Settle (custody return, no journals) |
+| `/branches/{branch}/closing/finalize` | POST | BranchClosingController@finalize | manage_branch_closing | Finalize — freezes the business date |
+| `/branches/{branch}/closing/reopen` | POST | BranchClosingController@reopen | manage_branch_closing + canManageAllBranches | Audited reopen of a frozen day |
+
+All branch-closing routes also carry the `branch.scope` middleware.
+
+## Administration
+
+| Route | Method | Controller | Permission | Description |
+|-------|--------|------------|------------|-------------|
+| `/admin/branch-scope` | GET | BranchScopeController@index | manage_role_permissions + mfa.verified | Read-only branch/HQ scope matrix |
 
 ## Missing Sidebar Navigation Links
 

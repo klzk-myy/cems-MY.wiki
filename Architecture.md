@@ -74,7 +74,7 @@ Registered in `bootstrap/app.php`:
 | `auth` | Authenticated users |
 | `role:<name>` (`CheckRole`) | RBAC — identity aliases `admin`, `manager`, `teller`; module aliases `compliance`, `accountant`, `accounting`, `users` (matrix revocation closes the module) |
 | `can` | Policy/gate authorization |
-| `branch.scope` (`EnsureBranchScope`) | Rejects branch mismatches / branch-less non-admins on API v1 |
+| `branch.scope` (`EnsureBranchScope`) | Rejects branch mismatches / branch-less branch-role users on API v1 **and** web ops routes (rates, transactions, counters, allocations, stock, pools, EOD, closing) |
 | `mfa.enabled` / `mfa.verified` | MFA enrollment and step-up verification |
 | `strict.ratelimit` | BNM-compliant rate limiting |
 | `ip.blocker` | IP blocking after repeated failures |

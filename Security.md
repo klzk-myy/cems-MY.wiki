@@ -7,7 +7,8 @@
 - `EnsureMfaVerified` requires step-up re-verification for sensitive operations (15-min session expiry, trusted-device bypass)
 - MFA is enforced on **write/approval operations** (transaction creation, approvals, admin functions); read operations don't require it
 - MFA API: `POST /api/v1/mfa/enroll`, `…/verify`, `…/recovery-codes/regenerate`, `…/disable` (`throttle:sensitive`)
-- Auth: Laravel Sanctum (API tokens) / session (web)
+- Auth: Laravel Sanctum (API tokens) / session (web); Argon2id password hashing
+- Login **fails closed** on foreign-format password hashes (e.g. legacy bcrypt under the Argon2id driver): `Hash::check` errors are caught and returned as invalid credentials with a warning log — never a 500
 
 ## Rate Limiting (`StrictRateLimit`)
 

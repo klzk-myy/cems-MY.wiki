@@ -113,7 +113,7 @@ Before counters open for the day, the branch manager:
 
 ## Branch Closing
 
-API (manager): `POST /api/v1/branches/{branchId}/closing/initiate`, `GET …/checklist`, `POST …/finalize`, `GET …/`.
+Web (manager): `/closing` — merged Day Close page (inline recon → settle → finalize-freeze → audited reopen). API (manager): `POST /api/v1/branches/{branchId}/closing/initiate`, `GET …/checklist`, `POST …/finalize`, `GET …/`. See [[Workflow Branch Operations]].
 
 ## Variance Thresholds
 
@@ -121,13 +121,14 @@ Counter count variances are banded via `config/thresholds.php` → `variance`: `
 
 ## EOD Reconciliation
 
-`EodReconciliationService` reconciles expected vs counted balances per counter per date.
+`EodReconciliationService` reconciles expected vs counted balances per counter per date. On the web it is rendered **inline on the Day Close page**; the `/eod` dashboard is the read-only archive of generated records.
 
 | Surface | Entry |
 |---------|-------|
+| Web | `/closing` (Day Reconciliation card) · `/eod` (archive) |
 | API | `GET /api/v1/eod/reconciliation/{date}` |
 | API | `GET /api/v1/eod/reconciliation/{date}/counters/{counterId}` |
 | API | `GET /api/v1/eod/reconciliation/{date}/report` |
-| CLI | `php artisan report:eod --date=YYYY-MM-DD` (scheduled daily 20:00) |
+| CLI | `php artisan report:eod --date=YYYY-MM-DD` (scheduled daily 20:00 — fallback for unclosed branches) |
 
 See [[Reporting]] for the full BNM report set.

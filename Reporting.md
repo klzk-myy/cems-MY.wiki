@@ -1,5 +1,13 @@
 # Reporting
 
+## Web Accounting Reports
+
+All accounting report pages (`/accounting/*` — trial balance, profit & loss, balance sheet, general ledger, ledger-by-account, cash flow, ratios) are **branch-scoped**:
+
+- **Branch users** see their own branch pinned — a forged `?branch_id=` is ignored.
+- **Cross-branch users** (`canManageAllBranches`: admin, accountant) get a **branch selector** defaulting to "All branches" (consolidated), plus per-branch views.
+- Journal entries are tagged with `branch_id`; consolidated reports aggregate across branches.
+
 ## BNM Regulatory Reports
 
 | Report | Frequency | Command | Description |

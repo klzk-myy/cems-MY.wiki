@@ -30,6 +30,8 @@ php artisan db:seed --class=SchemaSeeder   # recreate schema
 php artisan db:seed                        # seed with test data
 ```
 
+`SchemaSeeder` is destructive and only runs on fresh/empty databases via guarded call sites. Schema additions on already-seeded (live) databases ship as **idempotent Artisan commands** (e.g. `pools:install-remittances-table`) that the deploy workflow runs automatically — see [[Artisan Commands]].
+
 ## Queues
 
 ```bash

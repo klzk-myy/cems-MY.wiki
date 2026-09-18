@@ -60,6 +60,9 @@ Common error messages, their causes, and solutions.
 | Error | Cause | Solution |
 |-------|-------|----------|
 | 403 Forbidden | You do not have permission for this action | Your role does not grant access to this feature. Contact your administrator. |
+| 403 Forbidden on a branch page | Branch-scope guard | The page belongs to another branch, or your account has no branch assigned. Branch-role users need a `branch_id` — ask an administrator to assign one. |
+| `BusinessDateFrozenException` (422) | Posting to a finalized business date | The branch's day was closed and frozen. Only an admin/HQ-level user can reopen it via Branch Closing → Reopen. |
+| Invalid credentials with a known-good password | Legacy password hash | Older accounts may hold foreign-format (e.g. bcrypt) hashes; the Argon2id driver fails closed. Ask an administrator to rehash/reset the password. |
 | MFA not verified | Multi-factor authentication not completed | Complete MFA verification before proceeding. |
 | Session expired | Your session timed out | Log in again. |
 

@@ -162,6 +162,8 @@ Head office is non-trading (`branches.is_main` or `type = head_office`). It has:
 - No trading transactions
 - Only an MYR expense float
 
+Moving **MYR capital** between a branch and HQ is a separate mechanism — pool remittance on the branch's MYR pool (see [[Branch Pool Management]]). Stock transfers remain strictly branch↔branch for foreign currency.
+
 ### Pool Debit Is Clamped
 
 When dispatching, the source's `branch_pool` is debited but clamped at zero. If the pool doesn't cover the dispatched amount, the shortfall is logged but the transfer proceeds. The `currency_positions` table is the authoritative gate.

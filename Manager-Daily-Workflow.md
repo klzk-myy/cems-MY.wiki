@@ -165,17 +165,9 @@ If a teller reports a till variance:
 2. Confirm every counter shows "Available" (no open sessions).
 3. If any are still open, contact the assigned teller.
 
-### EOD Reconciliation
+### Day Close (Recon + Closing, Merged)
 
-1. Navigate to **End of Day** (or **Stock Cash** → **Reconciliation**).
-2. Review the reconciliation report:
-   - Expected vs counted balances per counter.
-   - Any variances.
-   - Total branch position.
-
-### Branch Closing Workflow
-
-The branch closing workflow has three phases:
+The **Branch Closing** page is now a single Day Close: reconciliation is rendered inline above the workflow — no separate EOD step needed.
 
 #### Phase 1: Initiate
 1. Navigate to **Branch Closing**.
@@ -185,15 +177,28 @@ The branch closing workflow has three phases:
    - All allocations returned.
    - No pending transactions.
 
-#### Phase 2: Settle
-1. Review the settlement summary.
+#### Phase 2: Reconcile + Settle
+1. Review the **Day Reconciliation** card on the same page:
+   - Sessions opened/closed.
+   - Expected vs counted balances per counter and currency.
+   - Variances — variances do not block the close.
 2. Click **Settle**.
-3. Revenue and expense journals are posted.
+3. Custody is returned and stale requests cancelled. **No journals are posted and pool balances do not move** — your pool stays at the branch overnight.
 
-#### Phase 3: Finalize
+#### Phase 3: Finalize (Freeze)
 1. Click **Finalize**.
-2. The accounting period close entries are created.
-3. The day is officially closed.
+2. The branch's **business date is frozen**: no new sessions, transactions, journals, or expenses can be dated on or before it — for your branch only; other branches keep trading.
+3. A recon snapshot is archived on the workflow record. The **End of Day** dashboard remains as the read-only archive.
+
+#### Reopen (Corrections Only)
+If a finalized day needs correction, an admin/HQ-level user can click **Reopen** on the closing page — the action is audited (`branch_closure_reopened`).
+
+### Remitting Funds to HQ (As Needed)
+
+To move MYR surplus to head office (or receive capital from it):
+1. Navigate to **Branch Pools** → your **MYR** pool.
+2. Use **Remit Funds** — enter the amount and submit. Your pool is debited immediately; the value sits in inter-branch clearing (`2300`).
+3. The receiving side sees it under **In-Transit Remittances** and clicks **Acknowledge Receipt** — only then is their pool credited.
 
 ---
 
@@ -206,8 +211,10 @@ The branch closing workflow has three phases:
 | View branch pool | Branch Pools | (view list) |
 | Fund pool | Branch Pools | Fund |
 | Create transfer | Stock Transfers | New Transfer |
-| View EOD reconciliation | End of Day | (view dashboard) |
-| Close branch | Branch Closing | Initiate → Settle → Finalize |
+| View EOD reconciliation archive | End of Day | (view dashboard) |
+| Close the day | Branch Closing | Initiate → Settle → Finalize |
+| Remit MYR to/from HQ | Branch Pools → MYR pool | Remit Funds |
+| Reopen a closed day (admin) | Branch Closing | Reopen |
 
 ---
 

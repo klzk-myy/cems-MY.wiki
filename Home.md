@@ -28,7 +28,7 @@
 - **Stack:** Laravel 12.x, PHP 8.3, MariaDB 10.11 LTS, Redis, Laravel Horizon, Sanctum
 - **Domain:** Foreign currency buy/sell with real-time position tracking and BCMath-precision money handling
 - **Compliance:** BNM AML/CFT — CDD tiers, sanctions screening, structuring/velocity monitors, STR/EDD workflows
-- **Org model:** Company → Branches → Counters → Tellers; HQ is non-trading
+- **Org model:** Company → Branches → Counters → Tellers; HQ is non-trading. Branches operate standalone for daily ops/rates/P&L (`branch.scope` middleware enforces isolation); MYR capital moves branch↔HQ via two-step pool remittance
 - **Schema:** Migration-free — `database/seeders/SchemaSeeder.php` is the single source of truth
 
 ## Repository

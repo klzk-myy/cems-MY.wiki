@@ -39,6 +39,16 @@ php artisan archive:reports --days=90 / reports:archive
 php artisan cleanup:old-reports      # clean up old report files
 ```
 
+## Schema Upgrades (Live Databases)
+
+Idempotent installers for schema additions on already-seeded databases — safe to re-run; invoked automatically by the deploy workflow:
+
+```bash
+php artisan pools:install-remittances-table   # create pool_remittances if missing
+php artisan allocations:install-loaded-balance # add loaded_balance to allocations if missing
+php artisan accounting:install-mappings        # seed account mappings if missing
+```
+
 ## Queues & Ops
 
 ```bash
