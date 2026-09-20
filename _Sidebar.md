@@ -32,6 +32,7 @@
 - [[Workflow Allocations]]
 - [[Workflow Customer Compliance]]
 - [[Workflow Branch Operations]]
+- [[Branch Closing]]
 - [[Workflow Accounting]]
 
 **Compliance**
