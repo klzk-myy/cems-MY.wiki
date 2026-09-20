@@ -64,21 +64,27 @@ When a transaction uses a rate:
 
 ## 2. Branch Closing (End-of-Day)
 
-A merged **Day Close**: reconciliation, operational settle, and business-date freeze on one page. Pool balances stay at the branch — no HQ sweep, no settlement journals.
+A merged **Day Close**: reconciliation, operational settlement, and a branch-local business-date freeze in one workflow. Pool balances stay at the branch — no HQ sweep and no settlement journals.
+
+See [[Branch Closing]] for the complete feature reference.
 
 ### Trigger
-Manager initiates end-of-day closing for their branch's business date.
+A user with the effective `manage_branch_closing` permission initiates closing for a branch. Branch users are restricted to their own branch; cross-branch users may target an authorized branch. Reopen additionally requires effective `canManageAllBranches`.
 
 ### Entry Points
-- Web: `/closing` (resolves the user's branch, redirects to the per-branch page)
-- Web: `/branches/{branch}/closing` (show)
+- Web: `GET /closing` (resolves the user's branch, or an active trading branch for an HQ-scoped user, then redirects)
+- Web: `GET /branches/{branch}/closing` (show)
 - Web: `POST /branches/{branch}/closing/initiate`
 - Web: `POST /branches/{branch}/closing/settle`
 - Web: `POST /branches/{branch}/closing/finalize`
 - Web: `POST /branches/{branch}/closing/reopen` (privileged, audited)
+- API: `GET /api/v1/branches/{branchId}/closing` (show/checklist)
+- API: `GET /api/v1/branches/{branchId}/closing/checklist`
 - API: `POST /api/v1/branches/{branchId}/closing/initiate`
+- API: `POST /api/v1/branches/{branchId}/closing/settle`
+- API: `POST /api/v1/branches/{branchId}/closing/finalize`
 
-All web routes are gated by `role:manage_branch_closing` + `branch.scope`.
+Web routes are gated by `role:manage_branch_closing` and `branch.scope`; web mutations also require `mfa.verified`. Reopen is rejected unless the user has effective `canManageAllBranches`. API routes use `role:manage_branch_closing` and branch authorization; there is currently no API reopen endpoint.
 
 ### State Flow
 
@@ -86,82 +92,83 @@ All web routes are gated by `role:manage_branch_closing` + `branch.scope`.
 [Branch Operating]
   │
   ▼
-Manager initiates closure
+Initiate closure
   │
-  ▼
-System checks checklist:
-  - All counters closed?
-  - All allocations returned?
-  - No pending transactions?
-  │
-  ├── Checklist fails → Error with details
-  │
-  └── Checklist passes → Initiated
+  ├── Active Initiated/Settled workflow → reject
+  ├── Business date already frozen → reopen first
+  └── Create Initiated workflow → business date frozen
         │
         ▼
-Manager reviews Day Reconciliation (inline on the page):
-  sessions, expected-vs-counted, variances per currency
+Review reconciliation and checklist:
+  - counters_closed: no open CounterSession
+  - allocations_returned: no Active TellerAllocation
+  - documents_finalized: no other non-Finalized closure workflow
         │
         ▼
-Manager settles → custody returned, stale requests cancelled
-        │          (NO journals, NO pool movement)
-        ▼
-Manager finalizes → business date FROZEN + recon snapshot archived
+Settle custody
+  - return active allocations
+  - cancel pending/approved allocation requests
+  - no journals, no pool movement
         │
         ▼
-[Business Date Closed]  (branch-local; other branches keep trading)
+Finalize
+  - require Settled + complete checklist
+  - archive checklist and reconciliation snapshot
+  - leave business date finalized
         │
         ▼
-Privileged user may Reopen → audited (branch_closure_reopened)
+Privileged user may Reopen
+  - latest Finalized workflow only
+  - return to Settled with reopened_at
+  - temporarily unfreeze the business date
 ```
 
 ### Step-by-Step
 
 #### Phase 1: Initiate
 1. Navigate to Branch Closing.
-2. Click Initiate.
-3. System runs closing checklist:
-   - All counters must be `Available` (no open sessions).
-   - All allocations must be `Returned` or `Closed`.
-   - No `PendingApproval` transactions.
-4. If checklist fails, fix the issues and retry.
-5. On success, closure is `Initiated`.
-
-Initiation is rejected if the business date is already frozen.
+2. Click **Initiate**.
+3. The service locks the branch row, rejects an existing `Initiated` or `Settled` workflow, and rejects a business date that is already frozen.
+4. On success, it creates an `Initiated` workflow with `business_date = today`. The business date remains frozen from `Initiated` through `Finalized`, until a privileged reopen.
+5. Review the inline reconciliation and checklist before settling.
 
 #### Phase 2: Reconcile + Settle
-1. Review the **Day Reconciliation** card (rendered inline via `EodReconciliationService`):
-   - Sessions opened/closed.
-   - Expected vs counted balances per currency.
-   - Variances — variances do **not** block finalization.
-2. Click Settle.
-3. System returns teller custody and cancels stale allocation requests.
-4. **No journals are posted and no pool balances move** — the pool stays at the branch overnight. Cash movement to HQ is a separate explicit action (pool remittance — see [[Branch Pool Management]]).
+1. Review the **Day Reconciliation** card (generated by `EodReconciliationService`):
+   - Sessions opened and closed.
+   - Expected versus counted balances per currency.
+   - Variances — variances are informational and do not independently block finalization.
+2. Click **Settle**.
+3. Settlement requires `Initiated` status and `counters_closed`.
+4. The system returns active teller allocations to the branch pool and cancels pending or approved allocation requests with the reason `Cancelled at branch settlement`.
+5. It writes the `branch_settled` audit event and changes the workflow to `Settled`.
+6. **No journals are posted and no pool balances move** — the pool stays at the branch overnight. Pool remittance is a separate workflow (see [[Branch Pool Management]]).
 
-#### Phase 3: Finalize (Freeze)
-1. Click Finalize.
-2. System:
-   - **Freezes the branch's business date** — new counter sessions, transactions, journal entries, and expenses dated on or before that date are rejected with `BusinessDateFrozenException` (HTTP 422).
-   - **Archives a recon snapshot** into the workflow's `checklist` column (checklist state + reconciliation summary).
-3. The freeze is **branch-local** — other branches continue trading normally.
-4. Month-end/year-end accounting (period close, retained earnings) remains a separate accountant workflow; day close does not post period entries.
+#### Phase 3: Finalize
+1. Click **Finalize** after settlement.
+2. Finalization requires `Settled` status and all three checklist items.
+3. The system stores the checklist results and current reconciliation snapshot in the workflow's `checklist` JSON column.
+4. It writes the `branch_closure_finalized` audit event and changes the workflow to `Finalized`.
+5. The business date remains frozen; the freeze is anchored to the date captured at initiation, including when settlement or finalization crosses midnight.
+6. The freeze is branch-local. Month-end and fiscal-year close remain separate accountant workflows.
 
 #### Reopen (Privileged)
-- `POST /branches/{branch}/closing/reopen` — visible only to users with `canManageAllBranches` (admin/HQ-level).
-- Unfreezes the business date and logs the audit event `branch_closure_reopened`.
-- Use for corrections only; reopening is fully audited.
+- Web only: `POST /branches/{branch}/closing/reopen`.
+- Requires the latest `Finalized` workflow and effective `canManageAllBranches`.
+- Changes the workflow to `Settled`, clears `finalized_at`, sets `reopened_at`, and writes `branch_closure_reopened`.
+- Temporarily unfreezes the business date until the workflow is finalized again.
 
 ### Closing Checklist Details
 
 | Check | What It Verifies |
 |-------|------------------|
-| All counters closed | No open `CounterSession` for today |
-| All allocations returned | No `Active` or `Approved` allocations |
-| No pending transactions | No `PendingApproval` or `PendingCancellation` |
-| All till balances closed | No open `TillBalance` rows |
+| `counters_closed` | No open `CounterSession` exists for the branch |
+| `allocations_returned` | No `Active` `TellerAllocation` exists for the branch |
+| `documents_finalized` | No other non-`Finalized` branch-closing workflow exists for the branch |
+
+The checklist does **not** require all transactions to be finalized and does **not** inspect till-balance rows. Pending and approved allocation requests are cancelled during settlement rather than blocking initiation.
 
 ### After Closing
-- The finalized business date is frozen: no sessions, transactions, journals, or expenses ≤ that date for that branch.
+- The business date is frozen from `Initiated` through `Settled` and `Finalized`; reopening temporarily removes the freeze until finalization.
 - Pool balances remain at the branch; foreign stock is unaffected.
-- The recon snapshot is attached to the workflow record; the `/eod` dashboard serves as the read-only archive of generated records.
-- Scheduled `report:eod` (20:00) remains as a fallback for branches that never manually close.
+- The finalized workflow stores the checklist and reconciliation snapshot; the `/eod` dashboard serves as the read-only reconciliation archive.
+- Scheduled `report:eod` remains available as a fallback for branches that never manually close.

@@ -41,7 +41,7 @@ See [[Rate Management]] for semantics.
 | `GET /counters/pending-requests` · `POST /counters/{id}/opening-request` · `POST /counters/{id}/approve-and-open` | Opening workflow |
 | `POST /counters/{id}/emergency-close` · `GET /counters/{id}/emergency/{closureId}/variance` · `POST …/acknowledge` | Emergency close |
 | `POST /counters/{id}/handover/{handoverId}/acknowledge` · `POST /counters/{id}/close` | |
-| `POST /branches/{branchId}/closing/initiate` · `GET …/checklist` · `POST …/finalize` · `GET …/` | Manager |
+| `POST /branches/{branchId}/closing/initiate` · `GET /branches/{branchId}/closing/checklist` · `POST /branches/{branchId}/closing/settle` · `POST /branches/{branchId}/closing/finalize` · `GET /branches/{branchId}/closing` | `role:manage_branch_closing`; branch-scoped; no reopen endpoint |
 
 ## Allocations (teller stock)
 

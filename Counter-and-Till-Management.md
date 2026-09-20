@@ -113,7 +113,7 @@ Before counters open for the day, the branch manager:
 
 ## Branch Closing
 
-Web (manager): `/closing` — merged Day Close page (inline recon → settle → finalize-freeze → audited reopen). API (manager): `POST /api/v1/branches/{branchId}/closing/initiate`, `GET …/checklist`, `POST …/finalize`, `GET …/`. See [[Workflow Branch Operations]].
+Web (branch-closing users): `/closing` — merged Day Close page (inline recon → initiate/freeze → settle → finalize → audited reopen). API (`role:manage_branch_closing`, branch-scoped): `POST /api/v1/branches/{branchId}/closing/initiate`, `GET …/checklist`, `POST …/settle`, `POST …/finalize`, `GET …/`. Web mutations require `mfa.verified`; there is no API reopen endpoint. The business date is frozen when initiation succeeds, not only at finalization. See [[Branch Closing]].
 
 ## Variance Thresholds
 

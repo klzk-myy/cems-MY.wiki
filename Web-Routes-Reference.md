@@ -94,8 +94,8 @@ Complete reference for all web UI routes related to counters, allocations, stock
 | `/branches/{branch}/closing` | GET | BranchClosingController@show | manage_branch_closing | Show Day Close (recon + workflow) |
 | `/branches/{branch}/closing/initiate` | POST | BranchClosingController@initiate | manage_branch_closing | Initiate closing |
 | `/branches/{branch}/closing/settle` | POST | BranchClosingController@settle | manage_branch_closing | Settle (custody return, no journals) |
-| `/branches/{branch}/closing/finalize` | POST | BranchClosingController@finalize | manage_branch_closing | Finalize — freezes the business date |
-| `/branches/{branch}/closing/reopen` | POST | BranchClosingController@reopen | manage_branch_closing + canManageAllBranches | Audited reopen of a frozen day |
+| `/branches/{branch}/closing/finalize` | POST | BranchClosingController@finalize | manage_branch_closing | Archive checklist/reconciliation and complete closure |
+| `/branches/{branch}/closing/reopen` | POST | BranchClosingController@reopen | `manage_branch_closing`; effective `canManageAllBranches` | Audited reopen of a finalized day |
 
 All branch-closing routes also carry the `branch.scope` middleware.
 
@@ -105,31 +105,9 @@ All branch-closing routes also carry the `branch.scope` middleware.
 |-------|--------|------------|------------|-------------|
 | `/admin/branch-scope` | GET | BranchScopeController@index | manage_role_permissions + mfa.verified | Read-only branch/HQ scope matrix |
 
-## Missing Sidebar Navigation Links
+## Navigation
 
-The following routes have working controllers and views but are **missing from the sidebar navigation** (`resources/views/components/navigation.blade.php`):
-
-| Feature | Route | Status |
-|---------|-------|--------|
-| **Branch Pools** | `branch-pools.index` | ❌ No nav link |
-| **EOD Dashboard** | `eod.dashboard` | ❌ No nav link |
-| **Branch Closing** | `closing.show` | ❌ No nav link |
-
-Users must navigate directly via URL to access these features. To fix, add to `$navItems` array:
-
-```php
-'branch-pools' => ['route' => 'branch-pools.index', 'label' => 'Branch Pools', 'icon' => '...'],
-'eod' => ['route' => 'eod.dashboard', 'label' => 'End of Day', 'icon' => '...'],
-```
-## Updated Navigation Links (Fixed)
-
-The following routes were missing from the sidebar navigation and have been added:
-
-| Route | Permission | Status |
-|-------|------------|--------|
-| **Branch Pools** | `branch-pools.index` | ✅ Now in nav |
-| **End of Day** | `eod.dashboard` | ✅ Now in nav |
-| **Branch Closing** | `closing.show` | ✅ Now in nav |
+Branch Closing is linked from the Workflows section of `_Sidebar.md`. The `/closing` route resolves the user's branch, or an active trading branch for an HQ-scoped user, and redirects to the per-branch page.
 
 ## Updated Role Permissions
 

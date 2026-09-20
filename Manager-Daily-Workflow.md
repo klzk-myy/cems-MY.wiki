@@ -172,26 +172,27 @@ The **Branch Closing** page is now a single Day Close: reconciliation is rendere
 #### Phase 1: Initiate
 1. Navigate to **Branch Closing**.
 2. Click **Initiate Closure**.
-3. The system checks the closing checklist:
+3. The system locks the branch, rejects an existing active closure workflow or an already-frozen business date, and creates an `Initiated` workflow. The business date is frozen from this point.
+4. Review the inline reconciliation and checklist:
    - All counters closed.
-   - All allocations returned.
-   - No pending transactions.
+   - Teller allocations returned.
+   - Documents finalized.
 
 #### Phase 2: Reconcile + Settle
 1. Review the **Day Reconciliation** card on the same page:
    - Sessions opened/closed.
    - Expected vs counted balances per counter and currency.
    - Variances — variances do not block the close.
-2. Click **Settle**.
+2. Click **Settle** after confirming the counters are closed.
 3. Custody is returned and stale requests cancelled. **No journals are posted and pool balances do not move** — your pool stays at the branch overnight.
 
-#### Phase 3: Finalize (Freeze)
+#### Phase 3: Finalize
 1. Click **Finalize**.
-2. The branch's **business date is frozen**: no new sessions, transactions, journals, or expenses can be dated on or before it — for your branch only; other branches keep trading.
+2. The branch's **business date is frozen as soon as the workflow is initiated**: no new sessions, transactions, journals, or expenses can be dated on or before it — for your branch only; other branches keep trading.
 3. A recon snapshot is archived on the workflow record. The **End of Day** dashboard remains as the read-only archive.
 
 #### Reopen (Corrections Only)
-If a finalized day needs correction, an admin/HQ-level user can click **Reopen** on the closing page — the action is audited (`branch_closure_reopened`).
+If a finalized day needs correction, a user with effective `canManageAllBranches` can click **Reopen** on the closing page — the action is audited (`branch_closure_reopened`).
 
 ### Remitting Funds to HQ (As Needed)
 
@@ -214,7 +215,7 @@ To move MYR surplus to head office (or receive capital from it):
 | View EOD reconciliation archive | End of Day | (view dashboard) |
 | Close the day | Branch Closing | Initiate → Settle → Finalize |
 | Remit MYR to/from HQ | Branch Pools → MYR pool | Remit Funds |
-| Reopen a closed day (admin) | Branch Closing | Reopen |
+| Reopen a closed day (privileged cross-branch user) | Branch Closing | Reopen |
 
 ---
 
@@ -223,7 +224,7 @@ To move MYR surplus to head office (or receive capital from it):
 | Problem | Cause | Solution |
 |---------|-------|----------|
 | "All counters must be closed" | A teller still has an open session | Contact the teller to close |
-| "All allocations must be returned" | Tellers haven't returned float | Ask tellers to close counters |
+| "Active teller allocations remain" | Tellers still have active custody | Ask tellers to return allocations or let settlement cancel pending/approved requests |
 | "Insufficient pool balance" | Pool depleted | Fund pool or arrange transfer |
 | "No MYR till balance" | Till not set up | Open till via Stock Cash |
 | "Counter session too new" | Emergency close attempted too soon | Wait or use normal close |
