@@ -22,6 +22,8 @@ app/
 
 There is no `app/Observers/` — model event hooks run through listeners and service calls, not observers.
 
+> **📋 Continuous Audit Complete (2026-10-03):** All 18 modules deep-scanned. 46 findings (1C/9H/17M/19L). See [[Comprehensive Audit]].
+
 ## Key Architectural Patterns
 
 ### 1. Enum-Based RBAC
@@ -62,6 +64,8 @@ Events fire for critical operations with listeners for audit logging, notificati
 | `TransactionCancelled` | `TransactionCancelledListener` | Reservation release, reversal |
 | `CustomerRecordUpdated` / `SanctionsListUpdated` | `TriggerSanctionsRescreening` | Re-screen on KYC change / list refresh |
 | `AlertCreated`, `CaseOpened`, `RiskScoreCalculated` | `ComplianceEventListener` (subscriber) | Notifications / escalation |
+
+> **⚠ Audit Finding (2026-10-03):** `TransactionCreatedListener` writes `last_transaction_at` without `GREATEST()` guard; queued out-of-order execution can regress the timestamp, misclassifying active customers as dormant. See [[Comprehensive Audit#7]].
 
 ### 9. Background Processing
 Queues (Redis) handle async compliance screening, STR submission, sanctions rescreening. **Laravel Horizon** provides the dashboard (`php artisan horizon`). See [[Artisan Commands]] for the scheduler map.
@@ -106,3 +110,12 @@ All thresholds in `config/thresholds.php`, accessed only via `ThresholdService` 
 | `ThresholdService` | Centralized threshold access with audit |
 | `RateApiService` / `RateManagementService` | External rate fetch + daily rate workflow |
 | `EodReconciliationService` | End-of-day reconciliation |
+
+> **⚠ Audit Finding (2026-10-03):** Idempotency replay in `TransactionCreationService` re-applies booking side effects (position, journal, allocation, till) on `Completed` transactions. Phase 2 gates only on `status === Completed`. See [[Comprehensive Audit#1]].
+
+## Related Pages
+- [[Comprehensive Audit]] — full finding list with remediation priority
+- [[Security]] — MFA, rate limiting, audit chaining, IP blocking
+- [[Transaction Lifecycle]] — idempotency, approval flow
+- [[Artisan Commands]] — scheduler map, installer commands
+- [[Compliance and AML]] — STR pipeline, screening
